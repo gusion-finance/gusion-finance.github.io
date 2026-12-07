@@ -341,7 +341,7 @@ const CONSENT='本人同意為提供財務健檢與規劃服務之目的，依�
 function stepHTML(c){
   const f=c.f,cl=mode==='client';
   if(step===0)return`<h2>${cl?'先認識你':'基本資料'}</h2><p class="hint">${cl?'聯絡方式只用於寄送與解說你的健檢結果。家庭狀況會影響保障需求的估算。':'聯絡方式與家庭結構決定保障需求與規劃年限。'}<span class="req">*</span> 為必填。</p>
-  <div class="f2">${txt(c,'name','姓名','text','',1)}${txt(c,'phone','手機','tel','09xx-xxx-xxx',1)}${txt(c,'email','Email','email')}${txt(c,'line','LINE ID')}
+  <div class="f2">${txt(c,'name','姓名','text','',1)}${txt(c,'phone','手機','tel','09xx-xxx-xxx',1)}${txt(c,'email','Email','email')}${txt(c,'line','LINE ID')}${txt(c,'ig','Instagram 帳號','text','@your_id')}
   ${txt(c,'birthYear','出生年（西元）','text','如 1988')}${sel(c,'gender','性別',['女','男','不透露'])}${txt(c,'job','職業／產業')}${sel(c,'marital','婚姻狀況',['未婚','已婚','離婚','喪偶'])}
   ${txt(c,'kids','子女人數','text','0')}${txt(c,'depYears','家人還需你扶養幾年','text','如 15')}${sel(c,'goalFocus','你最在意的議題',['退休規劃','子女教育','購屋','保險保障','投資理財','債務整理','資產傳承'])}${cl?'':sel(c,'source','客戶來源',['轉介','社群媒體','講座活動','既有客戶','LINE 官方帳號','其他'])}</div>`;
   if(step===1)return`<h2>資產負債</h2><p class="hint">${cl?'大概的數字就可以，不確定的先空著。':'填目前市值或估值。'}負債右欄填年利率（%）。</p>
@@ -542,17 +542,17 @@ function viewList(){
   const all=Object.values(clients).sort((a,b)=>b.updated-a.updated);
   const cnt=STAT.map(s=>all.filter(c=>c.status===s).length);
   const q=query.trim().toLowerCase();
-  const list=all.filter(c=>(!filter||c.status===filter)&&(!q||[c.f?.name,c.f?.phone,c.f?.email,c.f?.line,c.tags,c.f?.job].join(' ').toLowerCase().includes(q)));
+  const list=all.filter(c=>(!filter||c.status===filter)&&(!q||[c.f?.name,c.f?.phone,c.f?.email,c.f?.line,c.f?.ig,c.tags,c.f?.job].join(' ').toLowerCase().includes(q)));
   const t=today(),due=all.filter(c=>c.next&&c.next<=addDays(7)).sort((a,b)=>a.next<b.next?-1:1);
   $('#app').innerHTML=`<div class="wrap">
   <section class="hero"><h1>${all.length?`${all.length} 位客戶，${cnt[0]} 位新進件待聯繫`:'還沒有客戶資料'}</h1>
   <p>客戶在首頁自行填寫的健檢會以「新進件」出現在這裡。點選階段可篩選，資料變更自動儲存。</p></section>
   <div class="pipe" style="grid-template-columns:repeat(7,minmax(0,1fr))">${STAT.map((s,i)=>`<button data-f="${s}" aria-pressed="${filter===s}"><b class="big" ${i===0&&cnt[0]?'style="color:var(--red)"':''}>${cnt[i]}</b><span>${s}</span></button>`).join('')}</div>
   ${due.length?`<div class="sec">七日內追蹤</div><div class="due">${due.map(c=>`<a href="#client-${c.id}"><b>${esc(c.f?.name||'未命名')}</b> · ${esc(c.next)}${c.next<t?' <span class="chip bad">逾期</span>':''}<br><span class="note">${esc(c.status)}${c.note?' — '+esc(c.note.slice(0,40)):''}</span></a>`).join('')}</div>`:''}
-  <div class="bar"><input class="inp" id="q" placeholder="搜尋姓名、電話、Email、LINE、標籤" value="${esc(query)}">
+  <div class="bar"><input class="inp" id="q" placeholder="搜尋姓名、電話、LINE、IG、標籤" value="${esc(query)}">
   ${filter?`<button class="btn sm" id="clr">清除篩選：${esc(filter)}</button>`:''}<button class="btn sm" id="reload">重新整理</button><button class="btn sm" id="bak">匯出備份</button></div>
   ${list.length?`<table class="stack"><thead><tr><th>客戶</th><th>聯絡</th><th>階段</th><th class="r">淨資產</th><th class="r">分數</th><th>下次追蹤</th><th>更新</th></tr></thead><tbody>
-  ${list.map(c=>{const r=calc(c);return`<tr class="row" data-id="${c.id}"><td><b>${esc(c.f?.name||'未命名')}</b>${age(c)?` <span class="note">${age(c)} 歲</span>`:''}<br><span class="src">${c.source==='self'?'客戶自填':'規劃師建檔'}${c.tags?' · '+esc(c.tags):''}</span></td><td class="note">${esc(c.f?.phone||'')}<br>${esc(c.f?.line?'LINE '+c.f.line:c.f?.email||'')}</td><td>${esc(c.status)}</td><td class="r num">${r.A||r.D?fw(r.NW):'—'}</td><td class="r num">${r.score??'—'}</td><td>${esc(c.next||'—')}</td><td class="note">${new Date(c.updated).toLocaleDateString('zh-TW')}</td></tr>`}).join('')}</tbody></table>`
+  ${list.map(c=>{const r=calc(c);return`<tr class="row" data-id="${c.id}"><td><b>${esc(c.f?.name||'未命名')}</b>${age(c)?` <span class="note">${age(c)} 歲</span>`:''}<br><span class="src">${c.source==='self'?'客戶自填':'規劃師建檔'}${c.tags?' · '+esc(c.tags):''}</span></td><td class="note">${esc(c.f?.phone||'')}<br>${esc([c.f?.line&&'LINE '+c.f.line,c.f?.ig&&'IG '+c.f.ig].filter(Boolean).join(' · ')||c.f?.email||'')}</td><td>${esc(c.status)}</td><td class="r num">${r.A||r.D?fw(r.NW):'—'}</td><td class="r num">${r.score??'—'}</td><td>${esc(c.next||'—')}</td><td class="note">${new Date(c.updated).toLocaleDateString('zh-TW')}</td></tr>`}).join('')}</tbody></table>`
   :`<div class="empty">${all.length?'沒有符合的客戶':'把首頁網址分享給客戶，或按右上「新增」自行建檔。'}</div>`}
   <p class="foot">客戶首頁網址：<span id="homeUrl"></span></p></div>`;
   $('#homeUrl').textContent=location.origin+location.pathname;
@@ -561,7 +561,7 @@ function viewList(){
 function viewClient(){
   const c=clients[cur];if(!c){location.hash='admin';return}
   $('#app').innerHTML=`<div class="wrap">
-  <div class="chead"><div><h1 id="cname">${esc(c.f.name||'新客戶')}</h1><div class="meta">${age(c)?age(c)+' 歲 · ':''}${c.source==='self'?'客戶自填':'規劃師建檔'} · ${new Date(c.created).toLocaleDateString('zh-TW')} · ${esc(c.f.phone||'')}</div></div>
+  <div class="chead"><div><h1 id="cname">${esc(c.f.name||'新客戶')}</h1><div class="meta">${age(c)?age(c)+' 歲 · ':''}${c.source==='self'?'客戶自填':'規劃師建檔'} · ${new Date(c.created).toLocaleDateString('zh-TW')} · ${esc([c.f.phone,c.f.line&&'LINE '+c.f.line,c.f.ig&&'IG '+c.f.ig].filter(Boolean).join(' · '))}</div></div>
   <div class="cmeta"><label>階段<select class="inp" data-m="status">${STAT.map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></label>
   <label>下次追蹤<input class="inp" type="date" data-m="next" value="${esc(c.next)}"></label>
   <label>標籤<input class="inp" data-m="tags" placeholder="如：轉介、高資產" value="${esc(c.tags)}"></label></div></div>
