@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>免費財務健檢｜Gusion財務分析</title>
+<meta name="description" content="10 分鐘完成個人財務健檢：資產負債、現金流、保障缺口與財務目標，立即看到分析結果。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 專業、冷靜、可信——規劃師的作業簿
+   IDEA: 瑞士式時刻表／檔案夾：數字是主角
+   PICTURE: 客戶端大字健檢分數與即時試算；後台流程階段大數字
+   COLOUR+TYPE: 白底黑字、訊號紅只用於警示與主要動作；LINE 綠只用在加入官方帳號按鈕
+   LAYOUT: 嚴格左緣、粗上框線、表單單欄、手機底部摘要列 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#111,#eee);--soft:light-dark(#f2f2f2,#1b1b1b);--hair:light-dark(#dcdcdc,#2c2c2c);--red:#e4002b;--ok:light-dark(#111,#f1f1f1);--warn:light-dark(#8a6d00,#e3c14b);--line-g:#06c755}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Archivo",system-ui,sans-serif;overflow-x:clip}
+.num,.big{font-family:"Archivo","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.big{font-stretch:112%;font-weight:800;line-height:1}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{border-bottom:4px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:20}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:18px;text-decoration:none;color:inherit;display:flex;align-items:center;gap:10px}
+.brand i{width:14px;height:14px;background:var(--red);display:inline-block}
+.top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border:2px solid var(--line);background:transparent;font-weight:700;border-radius:0;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{border-color:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default}
+.store{font-size:13px;color:var(--mut)}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><i></i><span id="bname"></span></a>
+  <span class="store" id="store"></span>
+  <nav id="hnav"></nav>
+</div></header>
+
+<main id="app"></main>
+
+<style>
+.hero{padding:clamp(24px,4vw,48px) 0 8px}
+.hero h1{font-size:clamp(30px,4.4vw,48px);font-weight:900}
+.hero p{color:var(--mut);margin:8px 0 0;max-width:62ch}
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:4px solid var(--line);margin-top:24px}
+.pipe button{border:0;border-right:1px solid var(--hair);background:transparent;text-align:left;padding:14px 12px 16px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between}
+.pipe button:last-child{border-right:0}
+.pipe .big{font-size:clamp(40px,6vw,76px)}
+.pipe span{font-size:14px;font-weight:700}
+.pipe button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:720px){.pipe{grid-template-columns:repeat(4,minmax(0,1fr))!important}.pipe button{min-height:92px;border-bottom:1px solid var(--hair)}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 10px}
+.inp{min-height:44px;border:2px solid var(--hair);background:var(--bg);padding:0 12px;font-size:16px;border-radius:0;width:100%}
+.inp:focus{border-color:var(--line)}
+.bar .inp{flex:1 1 240px;width:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500;border-bottom:2px solid var(--line)}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--soft)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border:1.5px solid currentColor;white-space:nowrap}
+.chip.bad{color:#fff;background:var(--red);border-color:var(--red)}
+.chip.mid{color:var(--warn)}
+.chip.good{color:var(--bg);background:var(--ok);border-color:var(--ok)}
+.empty{border:2px dashed var(--hair);padding:32px;text-align:center;color:var(--mut)}
+.due{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin:8px 0 4px}
+.due a{border-left:4px solid var(--red);padding:8px 12px;background:var(--soft);text-decoration:none;color:inherit;font-size:14px}
+.sec{font-size:13px;font-weight:700;margin:28px 0 6px;padding-top:8px;border-top:2px solid var(--line)}
+.foot{color:var(--mut);font-size:13px;padding:40px 0 100px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+
+<style>
+.chead{padding:24px 0 0;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+.chead h1{font-size:clamp(28px,4vw,44px);font-weight:900}
+.chead .meta{color:var(--mut);font-size:14px;margin-top:4px}
+.cmeta{display:flex;gap:10px;flex-wrap:wrap}
+.cmeta label{font-size:12px;color:var(--mut);display:grid;gap:2px}
+.cmeta .inp{width:auto;min-width:140px}
+.tabs{display:flex;border-bottom:4px solid var(--line);margin-top:18px;overflow-x:auto}
+.tabs button{border:0;background:transparent;min-height:48px;padding:0 18px;font-weight:700;color:var(--mut);white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start;margin-top:20px}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.live{display:none}}
+.steps{display:flex;gap:0;overflow-x:auto;border-top:1px solid var(--hair)}
+.steps button{flex:1 0 auto;border:0;border-bottom:3px solid transparent;background:transparent;padding:10px 12px;min-height:52px;font-size:14px;text-align:left;color:var(--mut)}
+.steps button b{display:block;font-family:Archivo;font-size:12px}
+.steps button.on{color:var(--ink);border-bottom-color:var(--red);font-weight:700}
+.steps button.done b::after{content:" ✓"}
+.form h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:22px 0 4px}
+.form .hint{color:var(--mut);font-size:14px;margin:0 0 14px;max-width:64ch}
+.grp{margin:18px 0 6px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid var(--line);padding-bottom:4px}
+.grp .num{font-weight:600}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:4px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)}
+.f.rate{grid-template-columns:minmax(0,1fr) minmax(0,170px) 92px}
+.f label{font-size:15px}
+.f small{display:block;color:var(--mut);font-size:13px}
+.f .inp{text-align:right;font-family:Archivo,sans-serif}
+.f select.inp,.f .inp.t{text-align:left;font-family:inherit}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.f2 label{display:grid;gap:4px;font-size:14px}
+@media(max-width:600px){.f2{grid-template-columns:minmax(0,1fr)}.f,.f.rate{grid-template-columns:minmax(0,1fr) minmax(0,150px)}.f.rate .inp:last-child{grid-column:2}}
+.q{padding:12px 0;border-bottom:1px solid var(--hair)}
+.q p{margin:0 0 8px;font-weight:500}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{border:2px solid var(--hair);padding:8px 12px;min-height:44px;display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.opts input{accent-color:var(--red)}
+.opts label:has(input:checked){border-color:var(--line);font-weight:700}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin:26px 0 10px}
+.consent{background:var(--soft);padding:14px;font-size:14px;margin-top:16px;display:flex;gap:10px;align-items:flex-start}
+.consent input{width:22px;height:22px;accent-color:var(--red);flex:none;margin-top:2px}
+.live{position:sticky;top:84px;border-top:4px solid var(--line);padding-top:12px}
+.live .k{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--hair);gap:8px}
+.live .k span{font-size:14px;color:var(--mut)}
+.live .k .big{font-size:26px}
+.live .hero2 .big{font-size:52px}
+.live .hero2{padding:6px 0 14px}
+.meter{height:8px;background:var(--soft);margin-top:6px}.meter i{display:block;height:100%;background:var(--ink)}
+.mbar{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);z-index:30;padding:8px max(4vw,12px) calc(8px + env(safe-area-inset-bottom))}
+.mbar div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mbar span{display:block;font-size:11px;opacity:.75}.mbar b{font-family:Archivo;font-size:17px}
+@media(max-width:980px){.mbar.on{display:block}}
+.gtab td{padding:6px 4px}.gtab .inp{min-height:40px;font-size:15px;padding:0 6px}
+.gtab td.r{font-family:Archivo}
+.helper{background:var(--soft);padding:14px;margin-top:16px}
+.helper .f2{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){.helper .f2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+.rep{margin-top:20px}
+.score{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;padding-top:8px}
+@media(max-width:760px){.score{grid-template-columns:minmax(0,1fr)}}
+.score .big{font-size:clamp(84px,12vw,140px)}
+.score .grade{font-size:20px;font-weight:900;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.kpis div{border-bottom:1px solid var(--hair);padding:10px 0}
+.kpis span{font-size:13px;color:var(--mut);display:block}
+.kpis b{font-family:Archivo;font-size:clamp(20px,2.4vw,28px);font-stretch:112%}
+.rt td:nth-child(2){font-family:Archivo}
+.bm{width:120px}.bm .meter{margin:0}
+.alloc{display:flex;height:40px;margin:10px 0 6px;border:2px solid var(--line)}
+.alloc i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c)}
+.cf .row2{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.cf .row2 b{font-family:Archivo;text-align:right;font-weight:600;white-space:nowrap}
+.cf .tr{height:18px;background:var(--soft)}.cf .tr i{display:block;height:100%;background:var(--ink)}
+.acts{list-style:none;padding:0;margin:0;counter-reset:a}
+.acts li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.acts li::before{counter-increment:a;content:counter(a);font:800 34px/1 Archivo;font-stretch:112%}
+.acts li.hi::before{color:var(--red)}
+.acts b{display:block}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+@media(max-width:820px){.cols2{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:220px;margin-top:8px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:13px;color:var(--mut)}
+textarea.inp{min-height:90px;padding:10px 12px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal.on{display:flex}
+.modal>div{background:var(--bg);border-top:6px solid var(--red);max-width:640px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+</style>
+
+<style>
+.landing{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center;padding:clamp(32px,6vw,80px) 0 40px}
+@media(max-width:860px){.landing{grid-template-columns:minmax(0,1fr);gap:28px}}
+.landing h1{font-size:clamp(34px,5.4vw,60px);font-weight:900}
+.landing .lead{font-size:18px;color:var(--mut);margin:16px 0 26px;max-width:36em}
+.landing .cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn.lg{min-height:56px;padding:0 28px;font-size:18px}
+.specimen{border-top:6px solid var(--line);padding-top:14px}
+.specimen .big{font-size:clamp(96px,14vw,160px)}
+.specimen .rows div{display:flex;justify-content:space-between;border-bottom:1px solid var(--hair);padding:9px 0;font-size:15px}
+.specimen .rows b{font-family:Archivo}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:4px solid var(--line)}
+.three div{padding:18px 18px 22px 0;border-right:1px solid var(--hair)}
+.three div:last-child{border-right:0}
+.three .big{font-size:44px;color:var(--red)}
+.three h3{font-size:18px;margin:10px 0 6px}
+.three p{margin:0;color:var(--mut);font-size:15px}
+@media(max-width:700px){.three{grid-template-columns:minmax(0,1fr)}.three div{border-right:0;border-bottom:1px solid var(--hair);padding-right:0}}
+.linecta{background:var(--soft);border-top:6px solid var(--line-g);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin:24px 0}
+.linecta h3{font-size:22px;font-weight:900}
+.linecta p{margin:6px 0 14px;color:var(--mut)}
+.btn.line{background:var(--line-g);border-color:var(--line-g);color:#fff}
+.qr{width:132px;height:132px;background:#fff;padding:6px}
+.qr svg,.qr img{width:100%;height:100%;display:block}
+@media(max-width:600px){.linecta{grid-template-columns:minmax(0,1fr)}.qr{display:none}}
+.gcards{display:grid;gap:12px}
+.gcard{border:2px solid var(--hair);padding:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 10px;align-items:end}
+.gcard label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+.gcard .w2{grid-column:span 2}.gcard .w3{grid-column:span 3}
+.gcard .inp{min-height:42px;font-size:16px}
+.gcard .res{grid-column:span 5;font-size:14px}
+.gcard .res b{font-family:Archivo;font-size:20px}
+@media(max-width:600px){.gcard{grid-template-columns:repeat(2,minmax(0,1fr))}.gcard .w2,.gcard .w3{grid-column:span 2}.gcard .res{grid-column:span 1}}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.err{color:var(--red);font-size:14px;margin-top:8px;min-height:1em}
+.login{max-width:420px;margin:48px auto;border-top:6px solid var(--line);padding-top:16px}
+.login h1{font-size:32px;font-weight:900;margin-bottom:16px}
+.login label{display:grid;gap:4px;margin-bottom:12px;font-size:14px}
+.src{font-size:12px;color:var(--mut)}
+.req{color:var(--red)}
+.scroll>table{min-width:560px}
+@media(max-width:600px){.rt.stack tr{grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;align-items:center}.rt.stack td{padding:0!important}.rt.stack td::before{display:none}.rt.stack td:nth-child(1){grid-column:1;grid-row:1/3}.rt.stack td:nth-child(2){grid-column:2;font-size:16px;font-weight:600}.rt.stack td:nth-child(3){grid-column:2;font-size:12px;color:var(--mut);text-align:right}.rt.stack td:nth-child(4){display:none}.rt.stack td:nth-child(5){grid-column:3;grid-row:1/3}}
+@media(max-width:980px){body:has(.mbar.on) #app{padding-bottom:96px}}
+</style>
+<div class="mbar" id="mbar"></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div id="modalBody"></div></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* ====== 設定：品牌與連線 ====== */
+const CFG={brand:'Gusion財務分析',line:'https://lin.ee/tKKADiF',sbUrl:'https://bxwughqecebtbeqlhmjp.supabase.co',sbKey:'sb_publishable__4e-u_cme_WzfApWPaXyHA_0skJywhI'};
+
+const STAT=['新進件','初次接觸','資料收集','分析中','提案中','已簽約','定期追蹤'];
+const A_CASH=[['cash','現金'],['deposit','銀行活存／定存']];
+const A_INV=[['stock','股票／ETF'],['fund','基金'],['crypto','加密貨幣'],['cv','可解約保單（解約金）']];
+const A_FIX=[['house','房屋估值'],['car','車輛估值'],['land','土地'],['pension','勞退（個人＋雇主）']];
+const L_S=[['card','信用卡／當期卡費'],['shortLoan','1 年內到期應還本金']];
+const L_L=[['credit','信用貸款（剩餘本金）'],['mortgage','房屋貸款'],['carLoan','汽車貸款'],['otherLoan','其他長期借款']];
+const I_M=[['salary','薪資收入'],['side','接案／副業收入'],['passive','投資配息／被動收入'],['otherInc','其他常態收入']];
+const I_Y=[['bonus','年終／績效獎金','全年總額'],['annPrem','年繳保費總額','全年總額'],['tax','年度稅賦','所得稅、牌照稅、燃料稅'],['annOther','其他年度大額支出','旅遊、孝親等']];
+const O_M=[['live','生存支出','餐飲、房租、水電、交通'],['flex','生活升級支出','娛樂、購物、聚餐'],['monPrem','月繳保費',''],['debtPay','負債月還款','房貸、信貸、車貸月付'],['invest','定期投資投入','ETF、股票、加密貨幣']];
+const QZ=[['投資經驗',['沒有','1–3 年','3–5 年','5 年以上']],['一年內能承受的最大虧損',['5% 以內','10%','20%','30% 以上']],['這筆錢預計投資多久',['1 年內','1–3 年','3–7 年','7 年以上']],['市場大跌 20% 時，你會…',['全部賣出','賣出部分','續抱不動','逢低加碼']],['收入穩定度',['不穩定','普通','穩定','非常穩定']]];
+const GT=['退休金','子女教育','購屋頭期款','購車','緊急預備金','旅遊／進修','其他'];
+const STEPS=['基本資料','資產負債','收支現金流','保險與風險','財務目標','確認送出'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(String(v??'').replace(/[,\s]/g,''));return isFinite(x)?x:0};
+const fm=v=>Math.round(v).toLocaleString('zh-TW');
+const fw=v=>Math.abs(v)>=1e4?(v/1e4).toLocaleString('zh-TW',{maximumFractionDigits:1})+' 萬':fm(v);
+const pc=v=>v==null||!isFinite(v)?'—':(v*100).toFixed(1)+'%';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=d=>{const x=new Date();x.setDate(x.getDate()+d);return ymd(x)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+const sb=window.supabase?window.supabase.createClient(CFG.sbUrl,CFG.sbKey):null;
+let mode='client',session=null,isAdmin=false,clients={},filter='',query='',cur=null,tab='intake',step=0,saveT=null,saving={},again={};
+let draft=LS.get('fp.draft',null)||{f:{},goals:[]};
+const C=()=>mode==='client'?draft:clients[cur];
+
+/* ---------- 計算核心（對應 v2 試算表公式） ---------- */
+function calc(c){
+  const f=c.f||{},g=k=>n(f[k]),sum=a=>a.reduce((s,[k])=>s+g(k),0);
+  const cashT=sum(A_CASH),invT=sum(A_INV),fixT=sum(A_FIX),A=cashT+invT+fixT;
+  const sT=sum(L_S),lT=sum(L_L),D=sT+lT,NW=A-D;
+  const inc=sum(I_M)+g('bonus')/12;
+  const need=g('live')+g('monPrem')+g('debtPay')+(g('annPrem')+g('tax'))/12;
+  const spend=g('live')+g('flex')+g('monPrem')+g('debtPay')+(g('annPrem')+g('tax')+g('annOther'))/12;
+  const save=inc-spend,after=save-g('invest');
+  const intr=[...L_S,...L_L].reduce((s,[k])=>s+g(k)*g(k+'R')/100,0);
+  const risky=g('stock')+g('fund')+g('crypto');
+  const r={cashT,invT,fixT,A,sT,lT,D,NW,inc,need,spend,save,after,
+    ef:need?cashT/need:null, sr:inc?save/inc:null, liq:sT?cashT/sT:null, bliq:sT?(cashT+invT)/sT:null,
+    dr:A?D/A:null, dti:inc?g('debtPay')/inc:null, ir:A?risky/A:null,
+    pr:inc?(g('monPrem')*12+g('annPrem'))/(inc*12):null, conc:A?Math.max(g('stock'),g('fund'),g('crypto'))/A:null,
+    wr:D?intr/D:null};
+  const qs=[1,2,3,4,5].map(i=>n(f['q'+i]));r.qDone=qs.every(x=>x>0);r.qScore=qs.reduce((a,b)=>a+b,0);
+  r.risk=!r.qDone?null:r.qScore<=9?'保守型':r.qScore<=14?'穩健型':'積極型';
+  r.defRate=r.risk==='保守型'?.03:r.risk==='積極型'?.07:.05;
+  const dep=n(f.depYears);r.lifeNeed=Math.max(0,r.need*12*dep+D-(cashT+invT));r.lifeGap=Math.max(0,r.lifeNeed-n(f.lifeCover));
+  r.ciNeed=r.inc*12*3;r.ciGap=Math.max(0,r.ciNeed-n(f.ciCover));
+  r.goals=(c.goals||[]).map(x=>{const amt=n(x.amt),have=n(x.have),y=n(x.yrs),rt=n(x.rate)/100,m=rt/12,N=y*12;
+    if(!amt||!y)return{fv:0,gap:0,pmt:0,ok:false};const fv=m?have*(1+m)**N:have,gap=Math.max(0,amt-fv),pmt=!gap?0:m?gap*m/((1+m)**N-1):gap/N;return{fv,gap,pmt,ok:true}});
+  r.gPmt=r.goals.reduce((s,x)=>s+x.pmt,0);r.gRoom=r.save-r.gPmt;
+  const st=(v,a,b,hi=true)=>v==null?null:hi?(v>=a?2:v>=b?1:0):(v<=a?2:v<=b?1:0);
+  r.rows=[
+    ['緊急預備金','現金類 ÷ 月必要支出',r.ef==null?'—':r.ef.toFixed(1)+' 個月','≥ 6 個月',st(r.ef,6,3),Math.min(1,(r.ef||0)/6)],
+    ['真實儲蓄率','月真實儲蓄 ÷ 月均收入',pc(r.sr),'≥ 20%',st(r.sr,.2,.1),Math.max(0,Math.min(1,(r.sr||0)/.2))],
+    ['現金流動比率','現金類 ÷ 短期負債',sT?r.liq.toFixed(2)+'x':'無短期負債','≥ 1.5x',sT?st(r.liq,1.5,1):(A?2:null),sT?Math.min(1,r.liq/1.5):1],
+    ['廣義流動比率','(現金＋投資) ÷ 短期負債',sT?r.bliq.toFixed(2)+'x':'無短期負債','≥ 2.0x',sT?st(r.bliq,2,1.2):(A?2:null),sT?Math.min(1,r.bliq/2):1],
+    ['總負債比率','總負債 ÷ 總資產',pc(r.dr),'< 50%',r.dr==null?null:r.dr<.5?2:r.dr<.65?1:0,Math.min(1,(r.dr||0)/.5)],
+    ['負債還款比','月還款 ÷ 月均收入',pc(r.dti),'≤ 35%',st(r.dti,.35,.45,false),Math.min(1,(r.dti||0)/.35)],
+    ['投資資產比率','股基幣 ÷ 總資產',pc(r.ir),'30%–70%',r.ir==null?null:(r.ir>=.3&&r.ir<=.7)?2:1,Math.min(1,(r.ir||0)/.7)],
+    ['年度保費收入比','年保費 ÷ 年收入',pc(r.pr),'≤ 10%',st(r.pr,.1,.15,false),Math.min(1,(r.pr||0)/.1)],
+    ['單一投資最高佔比','最大單一投資 ÷ 總資產',pc(r.conc),'≤ 50%',r.conc==null?null:r.conc>.5?0:2,Math.min(1,(r.conc||0)/.5)],
+    ['加權平均負債利率','依各筆負債本金加權',D?pc(r.wr):'無負債','≤ 6%',D?(r.wr>.06?0:2):(A?2:null),D?Math.min(1,r.wr/.06):0]];
+  const lc=r.lifeNeed?n(f.lifeCover)/r.lifeNeed:null;
+  if(n(f.depYears)>0)r.rows.push(['壽險保障覆蓋率','現有壽險 ÷ 需求法估算',lc==null?'—':pc(lc),'≥ 100%',lc==null?2:st(lc,1,.6),Math.min(1,lc??1)]);
+  if(r.gPmt>0)r.rows.push(['財務目標可行性','月真實儲蓄 ÷ 目標每月應投入',pc(r.save/r.gPmt),'≥ 100%',st(r.save/r.gPmt,1,.7),Math.max(0,Math.min(1,r.save/r.gPmt))]);
+  const v=r.rows.map(x=>x[4]).filter(x=>x!=null);r.score=v.length?Math.round(v.reduce((a,b)=>a+b,0)/(v.length*2)*100):null;
+  r.grade=r.score==null?'資料不足':r.score>=85?'體質健康':r.score>=65?'大致穩健，有可優化處':r.score>=45?'需要調整':'優先處理';
+  r.done=[!!f.name, A>0||D>0, r.inc>0, r.qDone||!!f.reviewed, (c.goals||[]).some(x=>n(x.amt)), !!f.consent];
+  return r;
+}
+const chip=s=>s==null?'<span class="chip">待填</span>':s===2?'<span class="chip good">健康</span>':s===1?'<span class="chip mid">留意</span>':'<span class="chip bad">警示</span>';
+const age=c=>{const y=n(c.f?.birthYear);return y>1900?new Date().getFullYear()-y:null};
+
+/* ---------- 建議行動 ---------- */
+function actions(c,r){
+  const f=c.f,a=[];
+  if(r.ef!=null&&r.ef<6)a.push([r.ef<3,'建立緊急預備金',`目前 ${r.ef.toFixed(1)} 個月，目標 6 個月必要支出約 ${fw(r.need*6)}，缺口 ${fw(Math.max(0,r.need*6-r.cashT))}。建議先以高利活存或貨幣型工具補足，再增加投資。`]);
+  if(r.wr!=null&&r.wr>.06)a.push([true,'優先償還高利負債',`加權負債利率 ${pc(r.wr)}，高於一般投資預期報酬。信用卡循環與信貸應排在投資之前處理，可評估整合或轉貸。`]);
+  if(r.dti!=null&&r.dti>.35)a.push([r.dti>.45,'降低負債還款壓力',`月還款佔收入 ${pc(r.dti)}，超過 35% 警戒線。避免新增貸款，評估延長年期或提前清償小額貸款。`]);
+  if(r.sr!=null&&r.sr<.2)a.push([r.sr<.1,'提高真實儲蓄率',`目前 ${pc(r.sr)}。彈性支出每月 ${fw(n(f.flex))}（佔收入 ${pc(r.inc?n(f.flex)/r.inc:0)}），先設定自動轉存「先存後花」。`]);
+  if(r.lifeGap>0&&n(f.depYears)>0)a.push([true,'補足壽險保障',`以需求法估算：${n(f.depYears)} 年家庭必要支出＋負債－可動用資產 ≈ ${fw(r.lifeNeed)}，現有 ${fw(n(f.lifeCover))}，缺口約 ${fw(r.lifeGap)}。定期壽險通常是最有效率的補法。`]);
+  if(r.ciGap>0&&r.inc>0)a.push([false,'檢視重大疾病保障',`參考 3 年年收約 ${fw(r.ciNeed)}，現有 ${fw(n(f.ciCover))}，缺口約 ${fw(r.ciGap)}。`]);
+  if(f.medical==='無'||f.medical==='不確定')a.push([true,'確認實支實付醫療險','住院與手術自費項目多，實支實付是基本盤，請先確認是否已具備。']);
+  if(f.reviewed&&f.reviewed!=='已完整檢視')a.push([false,'安排保單健診','收齊現有保單，檢查保障重疊與缺口、保費是否合理。']);
+  if(r.conc!=null&&r.conc>.5)a.push([true,'分散投資集中度',`單一投資類別佔總資產 ${pc(r.conc)}，建議分散到不同資產類別與市場。`]);
+  if(r.risk&&r.ir!=null){if(r.risk==='保守型'&&r.ir>.5)a.push([true,'投資配置與風險屬性不符',`屬性為保守型，但投資資產佔 ${pc(r.ir)}，建議降低波動性資產比重。`]);
+    if(r.risk==='積極型'&&r.ir<.3&&r.A>0)a.push([false,'資金運用偏保守',`屬性為積極型，但投資資產僅佔 ${pc(r.ir)}，在預備金充足後可提高長期投資比重。`]);}
+  if(r.gPmt>0&&r.gRoom<0)a.push([true,'財務目標資金不足',`所有目標每月需投入 ${fw(r.gPmt)}，可儲蓄 ${fw(r.save)}，每月缺 ${fw(-r.gRoom)}。可延後年限、調整金額或排定優先順序。`]);
+  if(!r.risk)a.push([false,'完成風險屬性評估','5 題問卷可決定建議報酬率與資產配置方向。']);
+  if(!f.consent&&mode==='admin')a.push([true,'取得個資蒐集同意','正式規劃與歸檔前，請客戶勾選個人資料蒐集、處理及利用同意。']);
+  return a.sort((x,y)=>y[0]-x[0]);
+}
+
+
+
+/* ====== 共用：表單元件 ====== */
+const val=(c,k)=>esc(c.f[k]??'');
+const numF=(c,k,l,s)=>`<div class="f"><label for="k_${k}">${l}${s?`<small>${s}</small>`:''}</label><input class="inp" id="k_${k}" data-k="${k}" inputmode="decimal" placeholder="0" value="${c.f[k]!=null&&c.f[k]!==''?fm(n(c.f[k])):''}"></div>`;
+const rateF=(c,k,l)=>`<div class="f rate"><label for="k_${k}">${l}</label><input class="inp" id="k_${k}" data-k="${k}" inputmode="decimal" placeholder="本金" value="${c.f[k]?fm(n(c.f[k])):''}"><input class="inp" data-k="${k}R" inputmode="decimal" placeholder="年利率%" aria-label="${l}年利率" value="${val(c,k+'R')}"></div>`;
+const sel=(c,k,l,o)=>`<label>${l}<select class="inp" data-k="${k}"><option value="">請選擇</option>${o.map(x=>`<option ${c.f[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`;
+const txt=(c,k,l,t='text',p='',req)=>`<label>${l}${req?' <span class="req">*</span>':''}<input class="inp t" type="${t}" data-k="${k}" value="${val(c,k)}" placeholder="${p}" ${t==='tel'?'inputmode="tel"':''}></label>`;
+const grp=(t,id)=>`<div class="grp"><span>${t}</span><span class="num" id="${id}"></span></div>`;
+const CONSENT='本人同意為提供財務健檢與規劃服務之目的，依個人資料保護法蒐集、處理及利用上述個人與財務資料；資料僅用於本次分析與後續服務聯繫，本人得隨時要求查閱、更正或刪除。';
+
+function stepHTML(c){
+  const f=c.f,cl=mode==='client';
+  if(step===0)return`<h2>${cl?'先認識你':'基本資料'}</h2><p class="hint">${cl?'聯絡方式只用於寄送與解說你的健檢結果。家庭狀況會影響保障需求的估算。':'聯絡方式與家庭結構決定保障需求與規劃年限。'}<span class="req">*</span> 為必填。</p>
+  <div class="f2">${txt(c,'name','姓名','text','',1)}${txt(c,'phone','手機','tel','09xx-xxx-xxx',1)}${txt(c,'email','Email','email')}${txt(c,'line','LINE ID')}
+  ${txt(c,'birthYear','出生年（西元）','text','如 1988')}${sel(c,'gender','性別',['女','男','不透露'])}${txt(c,'job','職業／產業')}${sel(c,'marital','婚姻狀況',['未婚','已婚','離婚','喪偶'])}
+  ${txt(c,'kids','子女人數','text','0')}${txt(c,'depYears','家人還需你扶養幾年','text','如 15')}${sel(c,'goalFocus','你最在意的議題',['退休規劃','子女教育','購屋','保險保障','投資理財','債務整理','資產傳承'])}${cl?'':sel(c,'source','客戶來源',['轉介','社群媒體','講座活動','既有客戶','LINE 官方帳號','其他'])}</div>`;
+  if(step===1)return`<h2>資產負債</h2><p class="hint">${cl?'大概的數字就可以，不確定的先空著。':'填目前市值或估值。'}負債右欄填年利率（%）。</p>
+  ${grp('現金類','s_cash')}${A_CASH.map(([k,l])=>numF(c,k,l)).join('')}
+  ${grp('投資類','s_inv')}${A_INV.map(([k,l])=>numF(c,k,l)).join('')}
+  ${grp('不動產與其他','s_fix')}${A_FIX.map(([k,l])=>numF(c,k,l)).join('')}
+  ${grp('短期負債（1 年內到期）','s_sl')}${L_S.map(([k,l])=>rateF(c,k,l)).join('')}
+  ${grp('長期負債','s_ll')}${L_L.map(([k,l])=>rateF(c,k,l)).join('')}`;
+  if(step===2)return`<h2>收支現金流</h2><p class="hint">每月項目填月額；年度項目填全年總額，系統會自動平均到每個月。</p>
+  ${grp('每月收入','s_im')}${I_M.map(([k,l])=>numF(c,k,l)).join('')}
+  ${grp('年度收支（全年總額）','s_iy')}${I_Y.map(([k,l,s])=>numF(c,k,l,s)).join('')}
+  ${grp('每月支出與投資','s_om')}${O_M.map(([k,l,s])=>numF(c,k,l,s)).join('')}`;
+  if(step===3)return`<h2>保險與風險屬性</h2><p class="hint">保額填目前有效保單的合計，不確定可以先空著。問卷結果會決定建議的投資報酬率。</p>
+  ${grp('現有保障','x1')}${numF(c,'lifeCover','壽險總保額','含定期與終身')}${numF(c,'ciCover','重大疾病／癌症一次金')}
+  <div class="f2" style="margin-top:12px">${sel(c,'medical','實支實付醫療險',['有','無','不確定'])}${sel(c,'accident','意外險',['有','無','不確定'])}${sel(c,'ltc','長照／失能險',['有','無','不確定'])}${sel(c,'reviewed','保單是否檢視過',['已完整檢視','部分檢視','尚未檢視'])}</div>
+  ${grp('風險屬性問卷','qres')}${QZ.map(([q,o],i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="opts">${o.map((x,j)=>`<label><input type="radio" name="q${i+1}" data-k="q${i+1}" value="${j+1}" ${n(f['q'+(i+1)])===j+1?'checked':''}>${x}</label>`).join('')}</div></div>`).join('')}`;
+  if(step===4){const r=calc(c);return`<h2>財務目標</h2><p class="hint">想完成哪些事？系統會算出每月要存多少。報酬率依你的風險屬性預設為 ${(r.defRate*100).toFixed(0)}%，可以修改。</p>
+  <div class="presets">${GT.map(t=>`<button class="btn sm" data-addg="${t}">＋ ${t}</button>`).join('')}</div>
+  <div class="gcards">${goalCards(c)}</div>
+  <div class="helper"><b>退休金試算</b><p class="note" style="margin:4px 0 10px">以今天的幣值估算退休後需要的總額，算完加入目標。</p><div class="f2">
+  <label>預計退休年齡<input class="inp" id="rAge" inputmode="numeric" value="65"></label><label>退休後每月生活費<input class="inp" id="rMon" inputmode="numeric" value="${fm(Math.round(r.need*.8/1000)*1000||40000)}"></label><label>規劃到幾歲<input class="inp" id="rEnd" inputmode="numeric" value="90"></label><label>每月勞保＋勞退預估<input class="inp" id="rPen" inputmode="numeric" value="20,000"></label></div>
+  <button class="btn sm" id="addR" style="margin-top:10px">計算並加入目標</button></div>
+  <div id="gsum" style="margin-top:16px"></div>`}
+  const r=calc(c);
+  return`<h2>${cl?'確認並查看結果':'檢核送出'}</h2><p class="hint">${cl?'送出後立即顯示你的財務健檢分數與建議。':'確認各區完成度。'}</p>
+  ${STEPS.slice(0,5).map((s,i)=>`<div class="f"><label>${String(i+1).padStart(2,'0')}　${s}</label><span style="text-align:right">${r.done[i]?'<span class="chip good">完成</span>':`<button class="btn sm" data-step="${i}">${i===0?'必填，前往填寫':'前往填寫'}</button>`}</span></div>`).join('')}
+  <label class="consent"><input type="checkbox" data-k="consent" ${f.consent?'checked':''}><span>${CONSENT}${f.consentAt?`<br><span class="note">同意時間：${esc(f.consentAt)}</span>`:''}</span></label>
+  ${cl?`<div class="err" id="err"></div>`:`<div class="f2" style="margin-top:16px"><label>規劃師初談備註<textarea class="inp" data-k="memo" placeholder="客戶關注點、家庭狀況補充、下次會談重點">${val(c,'memo')}</textarea></label></div>`}`;
+}
+function goalCards(c){
+  if(!(c.goals||[]).length)return'<p class="note">點上方按鈕新增目標，例如「購屋頭期款」。</p>';
+  return c.goals.map((g,i)=>`<div class="gcard"><label class="w2">類型<select class="inp" data-g="${i}.type">${GT.map(x=>`<option ${g.type===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label class="w2">名稱<input class="inp" data-g="${i}.name" value="${esc(g.name)}"></label>
+  <label class="w2">目標金額<input class="inp" data-g="${i}.amt" inputmode="decimal" value="${g.amt?fm(n(g.amt)):''}" style="text-align:right"></label>
+  <label class="w2">已準備<input class="inp" data-g="${i}.have" inputmode="decimal" value="${g.have?fm(n(g.have)):''}" style="text-align:right"></label>
+  <label>幾年後<input class="inp" data-g="${i}.yrs" inputmode="decimal" value="${esc(g.yrs)}" style="text-align:right"></label>
+  <label>年報酬%<input class="inp" data-g="${i}.rate" inputmode="decimal" value="${esc(g.rate)}" style="text-align:right"></label>
+  <div class="res" id="gp${i}"></div><button class="btn sm ghost" data-delg="${i}" aria-label="刪除目標">✕ 刪除</button></div>`).join('');
+}
+function updGoals(c,r){
+  r.goals.forEach((x,i)=>{const e=$('#gp'+i);if(e)e.innerHTML=x.ok?`每月應存 <b>${fm(x.pmt)}</b>`:'<span class="note">填入金額與年數</span>'});
+  const e=$('#gsum');if(!e)return;
+  e.innerHTML=`<div class="f"><span>所有目標每月應投入</span><b class="num" style="text-align:right">${fm(r.gPmt)}</b></div><div class="f"><span>目前每月真實儲蓄</span><b class="num" style="text-align:right">${fm(r.save)}</b></div><div class="f"><span>每月餘裕／缺口</span><b class="num" style="text-align:right;color:${r.gRoom<0?'var(--red)':'inherit'}">${fm(r.gRoom)} ${r.gPmt?(r.gRoom>=0?'<span class="chip good">可執行</span>':'<span class="chip bad">資金不足</span>'):''}</b></div>`;
+}
+function updLive(){
+  const c=C();if(!c)return;const r=calc(c),d=r.done.filter(Boolean).length;
+  const L=$('#live');
+  if(L)L.innerHTML=`<div class="hero2"><span class="note">淨資產</span><div class="big">${fw(r.NW)}</div></div>
+  <div class="k"><span>每月真實儲蓄</span><b class="big" style="color:${r.save<0?'var(--red)':'inherit'}">${fw(r.save)}</b></div>
+  <div class="k"><span>儲蓄率</span><b class="big">${pc(r.sr)}</b></div>
+  <div class="k"><span>緊急預備金</span><b class="big">${r.ef==null?'—':r.ef.toFixed(1)+'<small style="font-size:14px"> 月</small>'}</b></div>
+  ${mode==='admin'?`<div class="k"><span>健檢分數</span><b class="big">${r.score??'—'}</b></div>`:''}
+  <div style="padding-top:12px"><span class="note">完成度 ${d} / 6</span><div class="meter"><i style="width:${d/6*100}%"></i></div></div>`;
+  $('#mbar').innerHTML=`<div><p style="margin:0"><span>淨資產</span><b>${fw(r.NW)}</b></p><p style="margin:0"><span>月儲蓄</span><b>${fw(r.save)}</b></p><p style="margin:0"><span>預備金</span><b>${r.ef==null?'—':r.ef.toFixed(1)+' 月'}</b></p></div>`;
+  const s=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v};
+  s('s_cash',fm(r.cashT));s('s_inv',fm(r.invT));s('s_fix',fm(r.fixT));s('s_sl',fm(r.sT));s('s_ll',fm(r.lT));
+  s('s_im',fm(r.inc-n(c.f.bonus)/12)+' /月');s('s_iy','月攤 '+fm((n(c.f.bonus)+n(c.f.annPrem)+n(c.f.tax)+n(c.f.annOther))/12));s('s_om','總消費 '+fm(r.spend)+' /月');
+  s('qres',r.risk?`${r.qScore} 分 · ${r.risk}`:'');
+  if(step===4)updGoals(c,r);
+  document.querySelectorAll('.steps button').forEach((b,i)=>b.classList.toggle('done',r.done[i]));
+}
+function formHTML(c){
+  return`<div class="grid"><div class="form"><div class="steps">${STEPS.map((s,i)=>`<button data-step="${i}" class="${i===step?'on':''}"><b>${String(i+1).padStart(2,'0')}</b>${s}</button>`).join('')}</div><div id="stepBody">${stepHTML(c)}</div>
+  <div class="nav2"><button class="btn" id="prev" ${step?'':'disabled'}>← 上一步</button>${step<5?`<button class="btn pri" id="next">下一步 →</button>`:mode==='client'?`<button class="btn pri lg" id="submit">送出，看我的健檢結果</button>`:`<button class="btn pri" id="toRep">查看分析報告 →</button>`}</div></div><aside class="live" id="live"></aside></div>`;
+}
+function afterForm(){
+  updLive();$('#mbar').classList.add('on');
+  const on=document.querySelector('.steps .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-16;
+}
+
+/* ====== LINE 行動呼籲 ====== */
+function ctaHTML(t){
+  return`<div class="linecta"><div><h3>${t||'想知道下一步怎麼做？'}</h3><p>加入 LINE 官方帳號，預約一對一解說。規劃師會依你的結果，說明優先順序與可行做法。</p>
+  <a class="btn line lg" href="${CFG.line}" target="_blank" rel="noopener">加入 LINE 官方帳號</a></div><div class="qr" data-qr aria-label="LINE 官方帳號 QR code"></div></div>`;
+}
+function drawQR(){document.querySelectorAll('[data-qr]').forEach(el=>{if(!window.qrcode||el.firstChild)return;const q=qrcode(0,'M');q.addData(CFG.line);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})})}
+
+function reportHTML(c,client){
+  const r=calc(c),f=c.f,acts=actions(c,r);
+  if(!r.A&&!r.inc)return`<div class="empty" style="margin-top:24px">尚未填入資產或收入，無法產出分析。<br><br>${client?'<a class="btn pri" href="#check">回到健檢填寫</a>':'<button class="btn pri" data-goto="1">前往資料收集</button>'}</div>`;
+  const al=[['現金類',r.cashT,'#111'],['投資類',r.invT,'#e4002b'],['不動產與其他',r.fixT,'#9a9a9a']].filter(x=>x[1]>0);
+  const mx=Math.max(r.inc,r.spend+n(f.invest),1);
+  const cf=[['月均收入',r.inc],['必要支出',r.need],['彈性支出',r.spend-r.need],['定期投資',n(f.invest)],['投資後結餘',r.after]];
+  return`<div class="rep">
+  <div class="score"><div><span class="note">財務健檢分數</span><div class="big" style="color:${r.score<45?'var(--red)':'inherit'}">${r.score??'—'}</div><div class="grade">${r.grade}</div>
+  <p class="note">${esc(f.name||'')}${age(c)?` · ${age(c)} 歲`:''}${r.risk?` · ${r.risk}`:''}<br>產出日期 ${today()} · 初步估算</p>
+  ${client?'':'<div class="bar" style="margin:8px 0"><button class="btn sm" id="copyRep">複製摘要</button><button class="btn sm" id="snap">存入追蹤紀錄</button></div>'}</div>
+  <div><div class="kpis"><div><span>總資產</span><b>${fw(r.A)}</b></div><div><span>總負債</span><b>${fw(r.D)}</b></div><div><span>淨資產</span><b>${fw(r.NW)}</b></div><div><span>月均收入</span><b>${fw(r.inc)}</b></div><div><span>月均總消費</span><b>${fw(r.spend)}</b></div><div><span>月真實儲蓄</span><b style="color:${r.save<0?'var(--red)':'inherit'}">${fw(r.save)}</b></div></div>
+  <div class="sec">資產配置</div><div class="alloc">${al.map(x=>`<i style="width:${x[1]/r.A*100}%;background:${x[2]}"></i>`).join('')}</div><div class="leg">${al.map(x=>`<span style="--c:${x[2]}">${x[0]} ${pc(x[1]/r.A)}</span>`).join('')}</div></div></div>
+  ${client?ctaHTML('預約一對一解說你的結果'):''}
+  <div class="sec">建議優先行動</div>${acts.length?`<ol class="acts">${acts.map(a=>`<li class="${a[0]?'hi':''}"><div><b>${a[1]}${a[0]?' <span class="chip bad">優先</span>':''}</b><span>${esc(a[2])}</span></div></li>`).join('')}</ol>`:'<p>各項指標皆在健康範圍，維持現有紀律並定期追蹤即可。</p>'}
+  <div class="sec">核心財務比率</div><table class="rt stack"><thead><tr><th>指標</th><th class="r">目前</th><th>基準</th><th>距基準</th><th>診斷</th></tr></thead><tbody>${r.rows.map(x=>`<tr><td><b>${x[0]}</b><br><span class="note">${x[1]}</span></td><td class="r">${x[2]}</td><td>${x[3]}</td><td class="bm"><div class="meter"><i style="width:${(x[5]||0)*100}%;background:${x[4]===0?'var(--red)':'var(--ink)'}"></i></div></td><td>${chip(x[4])}</td></tr>`).join('')}</tbody></table>
+  <div class="cols2"><div><div class="sec">月現金流結構</div><div class="cf">${cf.map(([l,v])=>`<div class="row2"><span>${l}</span><div class="tr"><i style="width:${Math.max(0,v)/mx*100}%;${v<0?'':l==='投資後結餘'?'background:var(--red)':''}"></i></div><b>${fm(v)}</b></div>`).join('')}</div></div>
+  <div><div class="sec">保障缺口初估</div>
+  <div class="f"><span>壽險需求（需求法）<small>${n(f.depYears)||0} 年必要支出＋負債－流動資產</small></span><b class="num" style="text-align:right">${fw(r.lifeNeed)}</b></div>
+  <div class="f"><span>壽險缺口</span><b class="num" style="text-align:right;color:${r.lifeGap?'var(--red)':'inherit'}">${fw(r.lifeGap)}</b></div>
+  <div class="f"><span>重大疾病建議<small>年收入 × 3</small></span><b class="num" style="text-align:right">${fw(r.ciNeed)}</b></div>
+  <div class="f"><span>重大疾病缺口</span><b class="num" style="text-align:right;color:${r.ciGap?'var(--red)':'inherit'}">${fw(r.ciGap)}</b></div>
+  <div class="f"><span>實支實付／意外／長照</span><span style="text-align:right">${[f.medical,f.accident,f.ltc].map(x=>esc(x||'未填')).join(' / ')}</span></div></div></div>
+  <div class="sec">財務目標可行性</div>${(c.goals||[]).length?`<div class="scroll"><table><thead><tr><th>目標</th><th class="r">目標金額</th><th class="r">已備資金未來值</th><th class="r">缺口</th><th class="r">年數</th><th class="r">每月應投入</th></tr></thead><tbody>${c.goals.map((g,i)=>`<tr><td>${esc(g.name||g.type)}</td><td class="r num">${fm(n(g.amt))}</td><td class="r num">${fm(r.goals[i].fv)}</td><td class="r num">${fm(r.goals[i].gap)}</td><td class="r num">${esc(g.yrs||'')}</td><td class="r num"><b>${fm(r.goals[i].pmt)}</b></td></tr>`).join('')}
+  <tr><td><b>合計 vs 月真實儲蓄 ${fm(r.save)}</b></td><td colspan="4"></td><td class="r num"><b>${fm(r.gPmt)}</b> ${r.gRoom>=0?'<span class="chip good">可執行</span>':'<span class="chip bad">缺 '+fm(-r.gRoom)+'</span>'}</td></tr></tbody></table></div>`:'<p class="note">尚未設定目標。</p>'}
+  ${client?ctaHTML('下一步：和規劃師聊聊'):''}<p class="note" style="margin-top:24px">本報告依客戶自述資料試算，屬初步財務健檢，不構成投資或保險商品推薦；實際規劃以規劃師面談與正式建議書為準。</p></div>`;
+}
+function summary(c){
+  const r=calc(c),f=c.f;
+  return[`【財務健檢摘要】${f.name||''}${age(c)?'（'+age(c)+' 歲）':''}　${today()}`,`健檢分數：${r.score??'—'}（${r.grade}）${r.risk?'　風險屬性：'+r.risk:''}`,
+  `總資產 ${fw(r.A)}｜總負債 ${fw(r.D)}｜淨資產 ${fw(r.NW)}`,`月均收入 ${fw(r.inc)}｜月消費 ${fw(r.spend)}｜月真實儲蓄 ${fw(r.save)}（${pc(r.sr)}）`,
+  `緊急預備金 ${r.ef==null?'—':r.ef.toFixed(1)+' 個月'}｜負債比 ${pc(r.dr)}｜還款比 ${pc(r.dti)}`,'',
+  '建議優先行動：',...actions(c,r).slice(0,6).map((a,i)=>`${i+1}. ${a[1]}：${a[2]}`),'','※ 初步估算，正式建議以面談為準。'].join('\n');
+}
+
+
+
+/* ====== 客戶端畫面 ====== */
+function header(){
+  $('#hnav').innerHTML=mode==='admin'&&isAdmin?`<a class="btn ghost sm" href="#admin">客戶檔案</a><button class="btn sm" id="newBtn">＋ 新增</button><button class="btn ghost sm" id="logout">登出</button>`
+   :mode==='admin'?'':`<a class="btn ghost sm" href="${CFG.line}" target="_blank" rel="noopener">LINE 諮詢</a><a class="btn pri sm" href="#check">開始健檢</a>`;
+  $('#store').textContent=mode==='admin'?(isAdmin?'規劃師後台':'規劃師登入'):'';
+  $('.brand').setAttribute('href',mode==='admin'?'#admin':'#home');$('#bname').textContent=CFG.brand;
+}
+function viewHome(){
+  const done=LS.get('fp.done',null);
+  $('#mbar').classList.remove('on');
+  $('#app').innerHTML=`<div class="wrap"><section class="landing"><div><h1>10 分鐘，看清你的財務體質</h1>
+  <p class="lead">填寫資產、收支、保障與目標，立即得到財務健檢分數、十多項關鍵財務比率，以及依你的狀況排序的改善建議。</p>
+  <div class="cta"><a class="btn pri lg" href="#check">${draft.f.name&&!done?'繼續填寫':'免費開始健檢'}</a>${done?'<a class="btn lg" href="#result">查看我上次的結果</a>':''}</div>
+  <p class="note" style="margin-top:14px">不需註冊。資料以加密連線傳送，只有你的規劃師看得到。</p></div>
+  <div class="specimen" aria-label="健檢結果範例"><span class="note">健檢結果範例</span><div class="big">78</div><b>大致穩健，有可優化處</b>
+  <div class="rows" style="margin-top:12px"><div><span>緊急預備金</span><b>4.2 個月</b></div><div><span>真實儲蓄率</span><b>18.5%</b></div><div><span>壽險保障缺口</span><b style="color:var(--red)">620 萬</b></div><div><span>購屋目標每月應存</span><b>28,400</b></div></div></div></section>
+  <section class="three"><div><span class="big">01</span><h3>填寫現況</h3><p>資產負債、收入支出、現有保障與風險屬性，不確定的可以先空著。</p></div>
+  <div><span class="big">02</span><h3>立即看結果</h3><p>健檢分數、財務比率燈號、保障缺口與每個目標每月要存多少。</p></div>
+  <div><span class="big">03</span><h3>一對一解說</h3><p>加入 LINE 官方帳號預約，規劃師依你的結果說明下一步。</p></div></section>
+  ${ctaHTML('有問題想先問？')}
+  <p class="foot">健檢結果為依你提供資料的初步試算，不構成投資或保險商品推薦。<a href="#admin" style="color:inherit">規劃師登入</a></p></div>`;
+  drawQR();
+}
+function viewCheck(){
+  $('#app').innerHTML=`<div class="wrap"><div class="chead"><div><h1>財務健檢</h1><div class="meta">填寫進度會自動保存在這台裝置</div></div></div><div id="pane" style="margin-top:12px">${formHTML(draft)}</div></div>`;
+  afterForm();
+}
+function viewResult(){
+  const done=LS.get('fp.done',null);$('#mbar').classList.remove('on');
+  if(!done){location.hash='check';return}
+  const c=done.c;
+  $('#app').innerHTML=`<div class="wrap"><div class="chead"><div><h1>${esc(c.f.name||'')}的財務健檢結果</h1><div class="meta">送出時間 ${esc(done.at)} · 規劃師已收到你的資料</div></div>
+  <div class="cmeta"><button class="btn sm" id="redo">修改資料重新健檢</button></div></div>${reportHTML(c,true)}</div>`;
+  drawQR();
+}
+async function submit(){
+  const c=draft,f=c.f,e=$('#err');e.textContent='';
+  if(!f.name||!String(f.name).trim()){e.textContent='請填寫姓名';return}
+  if(!/^[0-9+\-\s()]{8,}$/.test(f.phone||'')){e.textContent='請填寫正確的手機號碼';return}
+  if(!f.consent){e.textContent='請勾選個人資料蒐集同意';return}
+  if(!sb){e.textContent='連線元件載入失敗，請重新整理後再試';return}
+  const b=$('#submit');b.disabled=true;b.textContent='送出中…';
+  const r=calc(c);
+  const {data,error}=await sb.rpc('fp_submit',{p:{f,goals:c.goals,score:r.score,risk:r.risk,nw:r.NW}});
+  if(error){b.disabled=false;b.textContent='送出，看我的健檢結果';e.textContent='送出失敗，請稍後再試（'+error.message+'）';return}
+  LS.set('fp.done',{id:data,at:new Date().toLocaleString('zh-TW'),c:JSON.parse(JSON.stringify(c))});
+  location.hash='result';
+}
+
+/* ====== 後台 ====== */
+const fromRow=x=>({id:x.id,status:x.status,next:x.next_date||'',tags:x.tags||'',note:x.note||'',created:Date.parse(x.created_at),updated:Date.parse(x.updated_at),f:(x.data&&x.data.f)||{},goals:(x.data&&x.data.goals)||[],hist:x.hist||[],source:x.source});
+const toRow=c=>{const r=calc(c);return{name:c.f.name||'',phone:c.f.phone||'',email:c.f.email||'',line_id:c.f.line||'',data:{f:c.f,goals:c.goals},status:c.status,next_date:c.next||null,tags:c.tags,note:c.note,hist:c.hist,consent:!!c.f.consent,score:r.score,updated_at:new Date().toISOString()}};
+async function loadAll(){
+  const {data,error}=await sb.from('fp_clients').select('*').order('updated_at',{ascending:false}).limit(1000);
+  if(error){toast('讀取失敗：'+error.message);return}
+  clients={};data.forEach(x=>{clients[x.id]=fromRow(x)});
+}
+function persist(c){
+  c.updated=Date.now();clients[c.id]=c;
+  if(saving[c.id]){again[c.id]=1;return}
+  saving[c.id]=1;$('#store').textContent='儲存中…';
+  sb.from('fp_clients').update(toRow(c)).eq('id',c.id).then(({error})=>{$('#store').textContent=error?'儲存失敗：'+error.message:'已儲存'}).finally(()=>{saving[c.id]=0;if(again[c.id]){again[c.id]=0;persist(clients[c.id])}});
+}
+function touch(){
+  if(mode==='client'){LS.set('fp.draft',draft);return}
+  clearTimeout(saveT);const c=clients[cur];saveT=setTimeout(()=>persist(c),700);
+}
+function viewLogin(msg){
+  $('#mbar').classList.remove('on');
+  $('#app').innerHTML=`<div class="wrap"><form class="login" id="loginF"><h1>規劃師登入</h1>
+  <label>Email<input class="inp" type="email" id="le" autocomplete="username" required></label>
+  <label>密碼<input class="inp" type="password" id="lp" autocomplete="current-password" minlength="8" required></label>
+  <button class="btn pri" style="width:100%">登入</button><div class="err" id="lerr">${esc(msg||'')}</div>
+  <p class="note">第一次使用？<button type="button" class="btn sm ghost" id="signup">用這組 Email 與密碼建立帳號</button><br>忘記密碼？<button type="button" class="btn sm ghost" id="reset">寄送重設信</button></p>
+  <p class="note"><a href="#home" style="color:inherit">← 回客戶健檢首頁</a></p></form></div>`;
+}
+async function checkAdmin(){
+  const {data:{session:s}}=await sb.auth.getSession();session=s;
+  if(!s){isAdmin=false;return false}
+  const {data}=await sb.rpc('fp_is_admin');isAdmin=!!data;return isAdmin;
+}
+function viewList(){
+  const fq=document.activeElement&&document.activeElement.id==='q'?document.activeElement.selectionStart:null;
+  $('#mbar').classList.remove('on');
+  const all=Object.values(clients).sort((a,b)=>b.updated-a.updated);
+  const cnt=STAT.map(s=>all.filter(c=>c.status===s).length);
+  const q=query.trim().toLowerCase();
+  const list=all.filter(c=>(!filter||c.status===filter)&&(!q||[c.f?.name,c.f?.phone,c.f?.email,c.f?.line,c.tags,c.f?.job].join(' ').toLowerCase().includes(q)));
+  const t=today(),due=all.filter(c=>c.next&&c.next<=addDays(7)).sort((a,b)=>a.next<b.next?-1:1);
+  $('#app').innerHTML=`<div class="wrap">
+  <section class="hero"><h1>${all.length?`${all.length} 位客戶，${cnt[0]} 位新進件待聯繫`:'還沒有客戶資料'}</h1>
+  <p>客戶在首頁自行填寫的健檢會以「新進件」出現在這裡。點選階段可篩選，資料變更自動儲存。</p></section>
+  <div class="pipe" style="grid-template-columns:repeat(7,minmax(0,1fr))">${STAT.map((s,i)=>`<button data-f="${s}" aria-pressed="${filter===s}"><b class="big" ${i===0&&cnt[0]?'style="color:var(--red)"':''}>${cnt[i]}</b><span>${s}</span></button>`).join('')}</div>
+  ${due.length?`<div class="sec">七日內追蹤</div><div class="due">${due.map(c=>`<a href="#client-${c.id}"><b>${esc(c.f?.name||'未命名')}</b> · ${esc(c.next)}${c.next<t?' <span class="chip bad">逾期</span>':''}<br><span class="note">${esc(c.status)}${c.note?' — '+esc(c.note.slice(0,40)):''}</span></a>`).join('')}</div>`:''}
+  <div class="bar"><input class="inp" id="q" placeholder="搜尋姓名、電話、Email、LINE、標籤" value="${esc(query)}">
+  ${filter?`<button class="btn sm" id="clr">清除篩選：${esc(filter)}</button>`:''}<button class="btn sm" id="reload">重新整理</button><button class="btn sm" id="bak">匯出備份</button></div>
+  ${list.length?`<table class="stack"><thead><tr><th>客戶</th><th>聯絡</th><th>階段</th><th class="r">淨資產</th><th class="r">分數</th><th>下次追蹤</th><th>更新</th></tr></thead><tbody>
+  ${list.map(c=>{const r=calc(c);return`<tr class="row" data-id="${c.id}"><td><b>${esc(c.f?.name||'未命名')}</b>${age(c)?` <span class="note">${age(c)} 歲</span>`:''}<br><span class="src">${c.source==='self'?'客戶自填':'規劃師建檔'}${c.tags?' · '+esc(c.tags):''}</span></td><td class="note">${esc(c.f?.phone||'')}<br>${esc(c.f?.line?'LINE '+c.f.line:c.f?.email||'')}</td><td>${esc(c.status)}</td><td class="r num">${r.A||r.D?fw(r.NW):'—'}</td><td class="r num">${r.score??'—'}</td><td>${esc(c.next||'—')}</td><td class="note">${new Date(c.updated).toLocaleDateString('zh-TW')}</td></tr>`}).join('')}</tbody></table>`
+  :`<div class="empty">${all.length?'沒有符合的客戶':'把首頁網址分享給客戶，或按右上「新增」自行建檔。'}</div>`}
+  <p class="foot">客戶首頁網址：<span id="homeUrl"></span></p></div>`;
+  $('#homeUrl').textContent=location.origin+location.pathname;
+  if(fq!=null){const q=$('#q');q.focus();q.setSelectionRange(fq,fq)}
+}
+function viewClient(){
+  const c=clients[cur];if(!c){location.hash='admin';return}
+  $('#app').innerHTML=`<div class="wrap">
+  <div class="chead"><div><h1 id="cname">${esc(c.f.name||'新客戶')}</h1><div class="meta">${age(c)?age(c)+' 歲 · ':''}${c.source==='self'?'客戶自填':'規劃師建檔'} · ${new Date(c.created).toLocaleDateString('zh-TW')} · ${esc(c.f.phone||'')}</div></div>
+  <div class="cmeta"><label>階段<select class="inp" data-m="status">${STAT.map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></label>
+  <label>下次追蹤<input class="inp" type="date" data-m="next" value="${esc(c.next)}"></label>
+  <label>標籤<input class="inp" data-m="tags" placeholder="如：轉介、高資產" value="${esc(c.tags)}"></label></div></div>
+  <div class="tabs" role="tablist">${[['intake','資料'],['report','分析報告'],['file','歸檔與追蹤']].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</div>
+  <div id="pane"></div></div>`;
+  renderPane();
+}
+function renderPane(){
+  const c=clients[cur];
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  $('#mbar').classList.remove('on');
+  if(tab==='intake'){$('#pane').innerHTML=formHTML(c);afterForm()}
+  else if(tab==='report')$('#pane').innerHTML=reportHTML(c,false);
+  else{$('#pane').innerHTML=fileHTML(c);drawHist()}
+}
+function summary(c){
+  const r=calc(c),f=c.f;
+  return[`【財務健檢摘要】${f.name||''}${age(c)?'（'+age(c)+' 歲）':''}　${today()}`,`健檢分數：${r.score??'—'}（${r.grade}）${r.risk?'　風險屬性：'+r.risk:''}`,
+  `總資產 ${fw(r.A)}｜總負債 ${fw(r.D)}｜淨資產 ${fw(r.NW)}`,`月均收入 ${fw(r.inc)}｜月消費 ${fw(r.spend)}｜月真實儲蓄 ${fw(r.save)}（${pc(r.sr)}）`,
+  `緊急預備金 ${r.ef==null?'—':r.ef.toFixed(1)+' 個月'}｜負債比 ${pc(r.dr)}｜還款比 ${pc(r.dti)}`,'',
+  '建議優先行動：',...actions(c,r).slice(0,6).map((a,i)=>`${i+1}. ${a[1]}：${a[2]}`),'','※ 初步估算，正式建議以面談為準。'].join('\n');
+}
+function fileHTML(c){
+  const h=c.hist||[];
+  return`<div class="cols2" style="margin-top:20px"><div>
+  <div class="sec">淨資產軌跡</div>${h.length>1?'<div class="fig"><svg id="hsvg" role="img" aria-label="淨資產歷史走勢"></svg></div>':'<p class="note">存入兩筆以上紀錄後顯示走勢。可在「分析報告」按「存入追蹤紀錄」，或下方手動新增。</p>'}
+  <div class="sec">追蹤紀錄</div>
+  ${h.length?`<div class="scroll"><table><thead><tr><th>日期</th><th class="r">總資產</th><th class="r">總負債</th><th class="r">淨資產</th><th class="r">較上期</th><th class="r">預備金</th><th class="r">儲蓄率</th><th>備註</th><th></th></tr></thead><tbody>
+  ${h.map((x,i)=>{const nw=x.A-x.D,p=i?nw-(h[i-1].A-h[i-1].D):null,pb=i?h[i-1].A-h[i-1].D:0;return`<tr><td>${esc(x.d)}</td><td class="r num">${fw(x.A)}</td><td class="r num">${fw(x.D)}</td><td class="r num"><b>${fw(nw)}</b></td><td class="r num">${p==null?'—':(p>=0?'+':'')+fw(p)+(pb?` (${(p/Math.abs(pb)*100).toFixed(1)}%)`:'')}</td><td class="r num">${x.ef==null?'—':(+x.ef).toFixed(1)}</td><td class="r num">${pc(x.sr)}</td><td>${esc(x.note||'')}</td><td><button class="btn sm ghost" data-delh="${i}" aria-label="刪除紀錄">✕</button></td></tr>`}).join('')}</tbody></table></div>`:''}
+  <div class="bar"><input class="inp" id="hNote" placeholder="本期關鍵異動，如：換工作、買房、清償信貸"><button class="btn sm pri" id="snap2">以目前資料存一筆</button></div></div>
+  <div><div class="sec">規劃師備忘</div><textarea class="inp" data-m="note" placeholder="會談紀錄、客戶偏好、待辦事項" style="min-height:180px">${esc(c.note)}</textarea>
+  <div class="sec">檔案資訊</div>
+  <div class="f"><span>客戶編號</span><span class="num" style="text-align:right">${c.id}</span></div>
+  <div class="f"><span>個資同意</span><span style="text-align:right">${c.f.consent?'<span class="chip good">已同意</span> '+esc(c.f.consentAt||''):'<span class="chip bad">未取得</span>'}</span></div>
+  <div class="f"><span>最後更新</span><span style="text-align:right">${new Date(c.updated).toLocaleString('zh-TW')}</span></div>
+  <div class="bar"><button class="btn sm" id="dup">複製為新客戶</button><button class="btn sm" id="del" style="border-color:var(--red);color:var(--red)">刪除此客戶</button></div></div></div>`;
+}
+let hro=null;
+function drawHist(){
+  const s=$('#hsvg');if(hro){hro.disconnect();hro=null}if(!s)return;
+  const h=clients[cur].hist,v=h.map(x=>x.A-x.D);
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight,p=[14,20,26,56];let lo=Math.min(...v,0),hi=Math.max(...v);if(hi===lo)hi=lo+1;
+    const X=i=>p[3]+i*(W-p[3]-p[1])/(v.length-1),Y=x=>p[0]+(hi-x)*(H-p[0]-p[2])/(hi-lo);
+    const pts=v.map((x,i)=>X(i)+','+Y(x)).join(' ');
+    s.innerHTML=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" opacity=".3"/>
+    <text x="${p[3]-6}" y="${Y(hi)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${esc(fw(hi))}</text><text x="${p[3]-6}" y="${Y(lo)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${esc(fw(lo))}</text>
+    <polyline points="${pts}" fill="none" stroke="#e4002b" stroke-width="3"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="4" fill="#e4002b"/>`).join('')}
+    ${W>520||v.length<5?h.map((x,i)=>`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${esc(x.d.slice(2))}</text>`).join(''):''}`};
+  hro=new ResizeObserver(draw);hro.observe(s);
+}
+function snapshot(note){const c=clients[cur],r=calc(c);c.hist=c.hist||[];c.hist.push({d:today(),A:r.A,D:r.D,ef:r.ef,sr:r.sr,note:note||''});c.hist.sort((a,b)=>a.d<b.d?-1:1);persist(c);toast('已存入追蹤紀錄')}
+
+
+async function newClient(){
+  const {data,error}=await sb.from('fp_clients').insert({status:'初次接觸',source:'planner',data:{f:{},goals:[]},hist:[]}).select().single();
+  if(error){toast('新增失敗：'+error.message);return}
+  clients[data.id]=fromRow(data);location.hash='client-'+data.id;
+}
+function showText(title,text){$('#modalBody').innerHTML=`<h2 style="margin-bottom:8px">${title}</h2><textarea class="inp" id="mtext" style="min-height:240px;font-size:13px">${esc(text)}</textarea><div class="bar"><button class="btn pri" id="mcopy">複製</button><button class="btn ghost" id="mclose">關閉</button></div>`;$('#modal').classList.add('on')}
+
+/* ====== 路由 ====== */
+let loaded=false;
+async function route(){
+  const h=location.hash.slice(1);
+  const adm=h==='admin'||h.startsWith('client-');
+  mode=adm?'admin':'client';
+  if(adm){
+    if(!sb){header();viewLogin('連線元件載入失敗，請重新整理');return}
+    if(!session||!isAdmin){await checkAdmin()}
+    header();
+    if(!session){viewLogin();return}
+    if(!isAdmin){viewLogin('此帳號沒有後台權限。若剛建立帳號，請先到信箱點確認連結，並確認已設為管理員。');return}
+    if(!loaded){$('#app').innerHTML='<div class="wrap"><p class="empty" style="margin-top:32px">載入客戶資料中…</p></div>';await loadAll();loaded=true}
+    if(h.startsWith('client-')){const id=h.slice(7);if(cur!==id){cur=id;tab='intake';step=0}viewClient()}else{cur=null;viewList()}
+  }else{
+    header();cur=null;
+    if(h==='check'){viewCheck()}else if(h==='result'){viewResult()}else viewHome();
+  }
+  window.scrollTo(0,0);
+}
+
+/* ====== 事件 ====== */
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){query=t.value;viewList();return}
+  const c=C();if(!c||!t.closest('#app'))return;
+  if(t.dataset.k){c.f[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;
+    if(t.dataset.k==='consent')c.f.consentAt=t.checked?new Date().toLocaleString('zh-TW'):'';
+    if(t.dataset.k==='name'&&$('#cname'))$('#cname').textContent=t.value||'新客戶';
+    touch();updLive()}
+  else if(t.dataset.g){const[i,k]=t.dataset.g.split('.');c.goals[+i][k]=t.value;touch();updLive()}
+  else if(t.dataset.m&&mode==='admin'){c[t.dataset.m]=t.value;touch()}
+});
+document.addEventListener('focusout',e=>{const t=e.target;if((t.dataset.k&&t.inputMode==='decimal'&&!t.dataset.k.endsWith('R'))||(t.dataset.g&&/\.(amt|have)$/.test(t.dataset.g))){if(t.value!=='')t.value=fm(n(t.value))}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.g&&t.tagName==='SELECT'){const c=C(),i=+t.dataset.g.split('.')[0];if(!c.goals[i].name){c.goals[i].name=t.value;const ni=document.querySelector(`[data-g="${i}.name"]`);if(ni)ni.value=t.value}touch()}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='loginF')return;e.preventDefault();
+  const {error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});
+  if(error){$('#lerr').textContent='登入失敗：'+(error.message.includes('confirm')?'Email 尚未確認，請先到信箱點確認連結':'帳號或密碼錯誤');return}
+  session=null;loaded=false;route();
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button,tr.row');if(!b)return;const c=C();
+  if(b.id==='signup'){const em=$('#le').value.trim(),pw=$('#lp').value;if(!em||pw.length<8){$('#lerr').textContent='請輸入 Email 與至少 8 碼密碼';return}
+    const {error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname+'#admin'}});$('#lerr').textContent=error?'建立失敗：'+error.message:'已建立，請到信箱點確認連結後再登入。';return}
+  if(b.id==='reset'){const em=$('#le').value.trim();if(!em){$('#lerr').textContent='請先輸入 Email';return}await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname+'#admin'});$('#lerr').textContent='若此 Email 有帳號，重設信已寄出。';return}
+  if(b.id==='logout'){await sb.auth.signOut();session=null;isAdmin=false;clients={};loaded=false;location.hash='admin';route();return}
+  if(b.id==='newBtn')return newClient();
+  if(b.id==='reload'){loaded=false;route();return}
+  if(b.dataset.f!=null){filter=filter===b.dataset.f?'':b.dataset.f;return viewList()}
+  if(b.id==='clr'){filter='';return viewList()}
+  if(b.id==='bak')return showText('匯出備份（JSON）',JSON.stringify(Object.values(clients)));
+  if(b.classList.contains('row')){location.hash='client-'+b.dataset.id;return}
+  if(b.dataset.tab){tab=b.dataset.tab;return renderPane()}
+  const rer=()=>{if(mode==='client')viewCheck();else renderPane()};
+  if(b.dataset.step!=null){step=+b.dataset.step;rer();$('#stepBody').scrollIntoView({block:'start'});return}
+  if(b.dataset.goto){tab='intake';step=+b.dataset.goto;return renderPane()}
+  if(b.id==='prev'||b.id==='next'){if(b.id==='next'&&step===0&&mode==='client'&&!(c.f.name&&c.f.phone)){toast('請先填寫姓名與手機');return}step+=b.id==='next'?1:-1;rer();$('#stepBody').scrollIntoView({block:'start'});return}
+  if(b.id==='submit')return submit();
+  if(b.id==='toRep'){tab='report';renderPane();return}
+  if(b.dataset.addg){const r=calc(c);c.goals.push({type:b.dataset.addg,name:b.dataset.addg,amt:'',have:'',yrs:'',rate:String(r.defRate*100)});touch();rer();return}
+  if(b.dataset.delg!=null){c.goals.splice(+b.dataset.delg,1);touch();return rer()}
+  if(b.id==='addR'){const a=age(c);if(!a){toast('請先在基本資料填出生年');return}
+    const ra=n($('#rAge').value),gap=Math.max(0,n($('#rMon').value)-n($('#rPen').value)),yrs=Math.max(1,ra-a),amt=gap*12*Math.max(0,n($('#rEnd').value)-ra);
+    c.goals.push({type:'退休金',name:`${ra} 歲退休・月缺 ${fm(gap)}`,amt:String(Math.round(amt)),have:String(n(c.f.pension)),yrs:String(yrs),rate:String(calc(c).defRate*100)});touch();return rer()}
+  if(b.id==='redo'){const d=LS.get('fp.done',null);if(d){draft=JSON.parse(JSON.stringify(d.c));draft.f.consent=false;draft.f.consentAt='';LS.set('fp.draft',draft)}step=0;location.hash='check';return}
+  if(b.id==='copyRep'){navigator.clipboard.writeText(summary(c)).then(()=>toast('摘要已複製，可貼到 LINE 或 Email'),()=>showText('複製摘要',summary(c)));return}
+  if(b.id==='snap'){snapshot('');return}
+  if(b.id==='snap2'){snapshot($('#hNote').value);return renderPane()}
+  if(b.dataset.delh!=null){c.hist.splice(+b.dataset.delh,1);persist(c);return renderPane()}
+  if(b.id==='dup'){const d=JSON.parse(JSON.stringify(c));d.f.name=(d.f.name||'')+'（複本）';d.f.consent=false;d.f.consentAt='';
+    const {data,error}=await sb.from('fp_clients').insert({...toRow({...d,hist:[],status:'初次接觸'}),source:'planner'}).select().single();if(error){toast('複製失敗');return}clients[data.id]=fromRow(data);location.hash='client-'+data.id;return}
+  if(b.id==='del'){if(b.dataset.sure){clearTimeout(saveT);const {error}=await sb.from('fp_clients').delete().eq('id',c.id);if(error){toast('刪除失敗：'+error.message);return}delete clients[c.id];toast('已刪除');location.hash='admin'}else{b.dataset.sure=1;b.textContent='再按一次確認刪除'}return}
+  if(b.id==='mclose'){$('#modal').classList.remove('on');return}
+  if(b.id==='mcopy'){navigator.clipboard.writeText($('#mtext').value).then(()=>toast('已複製'),()=>{$('#mtext').select();toast('請長按全選後複製')});return}
+});
+addEventListener('hashchange',route);
+if(sb)sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){const p=window.prompt?null:null;location.hash='admin';setTimeout(()=>{$('#app').innerHTML=`<div class="wrap"><form class="login" id="newpw"><h1>設定新密碼</h1><label>新密碼<input class="inp" type="password" id="np" minlength="8" required></label><button class="btn pri" style="width:100%">更新密碼</button><div class="err" id="nperr"></div></form></div>`},50)}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='newpw')return;e.preventDefault();const {error}=await sb.auth.updateUser({password:$('#np').value});$('#nperr').textContent=error?'更新失敗：'+error.message:'已更新，正在進入後台…';if(!error){session=null;setTimeout(route,800)}});
+route();
+}
+</script>
+</body>
+</html>
