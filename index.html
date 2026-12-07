@@ -711,11 +711,11 @@ document.addEventListener('click',async e=>{
   if(b.id==='prev'||b.id==='next'){if(b.id==='next'&&step===0&&mode==='client'&&!(c.f.name&&c.f.phone)){toast('請先填寫姓名與手機');return}step+=b.id==='next'?1:-1;rer();$('#stepBody').scrollIntoView({block:'start'});return}
   if(b.id==='submit')return submit();
   if(b.id==='toRep'){tab='report';renderPane();return}
-  if(b.dataset.addg){const r=calc(c);c.goals.push({type:b.dataset.addg,name:b.dataset.addg,amt:'',have:'',yrs:'',rate:String(r.defRate*100)});touch();rer();return}
+  if(b.dataset.addg){const r=calc(c);c.goals.push({type:b.dataset.addg,name:b.dataset.addg,amt:'',have:'',yrs:'',rate:String(Math.round(r.defRate*100))});touch();rer();return}
   if(b.dataset.delg!=null){c.goals.splice(+b.dataset.delg,1);touch();return rer()}
   if(b.id==='addR'){const a=age(c);if(!a){toast('請先在基本資料填出生年');return}
     const ra=n($('#rAge').value),gap=Math.max(0,n($('#rMon').value)-n($('#rPen').value)),yrs=Math.max(1,ra-a),amt=gap*12*Math.max(0,n($('#rEnd').value)-ra);
-    c.goals.push({type:'退休金',name:`${ra} 歲退休・月缺 ${fm(gap)}`,amt:String(Math.round(amt)),have:String(n(c.f.pension)),yrs:String(yrs),rate:String(calc(c).defRate*100)});touch();return rer()}
+    c.goals.push({type:'退休金',name:`${ra} 歲退休・月缺 ${fm(gap)}`,amt:String(Math.round(amt)),have:String(n(c.f.pension)),yrs:String(yrs),rate:String(Math.round(calc(c).defRate*100))});touch();return rer()}
   if(b.id==='redo'){const d=LS.get('fp.done',null);if(d){draft=JSON.parse(JSON.stringify(d.c));draft.f.consent=false;draft.f.consentAt='';LS.set('fp.draft',draft)}step=0;location.hash='check';return}
   if(b.id==='copyRep'){navigator.clipboard.writeText(summary(c)).then(()=>toast('摘要已複製，可貼到 LINE 或 Email'),()=>showText('複製摘要',summary(c)));return}
   if(b.id==='snap'){snapshot('');return}
