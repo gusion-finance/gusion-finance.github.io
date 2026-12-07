@@ -196,6 +196,7 @@ textarea.inp{min-height:90px;padding:10px 12px;resize:vertical}
 .linecta{background:var(--soft);border-top:6px solid var(--line-g);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin:24px 0}
 .linecta h3{font-size:22px;font-weight:900}
 .linecta p{margin:6px 0 14px;color:var(--mut)}
+.linecta .cta{display:flex;flex-wrap:wrap;gap:10px}
 .btn.line{background:var(--line-g);border-color:var(--line-g);color:#fff}
 .qr{width:132px;height:132px;background:#fff;padding:6px}
 .qr svg,.qr img{width:100%;height:100%;display:block}
@@ -229,7 +230,7 @@ textarea.inp{min-height:90px;padding:10px 12px;resize:vertical}
 <script>
 {
 /* ====== 設定：品牌與連線 ====== */
-const CFG={brand:'Gusion財務分析',line:'https://lin.ee/tKKADiF',sbUrl:'https://bxwughqecebtbeqlhmjp.supabase.co',sbKey:'sb_publishable__4e-u_cme_WzfApWPaXyHA_0skJywhI'};
+const CFG={brand:'Gusion財務分析',line:'https://lin.ee/tKKADiF',ig:'https://www.instagram.com/icebar3356/',igName:'@icebar3356',sbUrl:'https://bxwughqecebtbeqlhmjp.supabase.co',sbKey:'sb_publishable__4e-u_cme_WzfApWPaXyHA_0skJywhI'};
 
 const STAT=['新進件','初次接觸','資料收集','分析中','提案中','已簽約','定期追蹤'];
 const A_CASH=[['cash','現金'],['deposit','銀行活存／定存']];
@@ -415,7 +416,7 @@ function afterForm(){
 /* ====== LINE 行動呼籲 ====== */
 function ctaHTML(t){
   return`<div class="linecta"><div><h3>${t||'想知道下一步怎麼做？'}</h3><p>加入 LINE 官方帳號，預約一對一解說。規劃師會依你的結果，說明優先順序與可行做法。</p>
-  <a class="btn line lg" href="${CFG.line}" target="_blank" rel="noopener">加入 LINE 官方帳號</a></div><div class="qr" data-qr aria-label="LINE 官方帳號 QR code"></div></div>`;
+  <div class="cta"><a class="btn line lg" href="${CFG.line}" target="_blank" rel="noopener">加入 LINE 官方帳號</a><a class="btn lg" href="${CFG.ig}" target="_blank" rel="noopener">追蹤 Instagram ${CFG.igName}</a></div></div><div class="qr" data-qr aria-label="LINE 官方帳號 QR code"></div></div>`;
 }
 function drawQR(){document.querySelectorAll('[data-qr]').forEach(el=>{if(!window.qrcode||el.firstChild)return;const q=qrcode(0,'M');q.addData(CFG.line);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})})}
 
