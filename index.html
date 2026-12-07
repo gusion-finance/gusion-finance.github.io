@@ -330,6 +330,20 @@ function actions(c,r){
 
 
 
+/* ====== 匯出資料列（網頁與每週備份共用） ====== */
+function xlsxRows(all){
+  const R1=v=>v==null||!isFinite(v)?'':Math.round(v),P=v=>v==null||!isFinite(v)?'':Math.round(v*1000)/10,D=t=>t?new Date(t).toLocaleString('zh-TW'):'';
+  const sum=all.map(c=>{const r=calc(c),f=c.f;return{'客戶編號':c.id,'姓名':f.name||'','手機':f.phone||'','Email':f.email||'','LINE':f.line||'','Instagram':f.ig||'','出生年':f.birthYear||'','年齡':age(c)||'','職業':f.job||'','婚姻':f.marital||'','子女數':f.kids||'','扶養年數':f.depYears||'','最在意議題':f.goalFocus||'',
+    '階段':c.status,'來源':c.source==='self'?'客戶自填':'規劃師建檔','標籤':c.tags,'下次追蹤':c.next,'健檢分數':r.score??'','健檢判讀':r.grade,'風險屬性':r.risk||'',
+    '總資產':R1(r.A),'總負債':R1(r.D),'淨資產':R1(r.NW),'月均收入':R1(r.inc),'月均總消費':R1(r.spend),'月真實儲蓄':R1(r.save),'儲蓄率%':P(r.sr),'緊急預備金(月)':r.ef==null?'':Math.round(r.ef*10)/10,'負債比%':P(r.dr),'還款比%':P(r.dti),
+    '壽險需求':R1(r.lifeNeed),'壽險缺口':R1(r.lifeGap),'重疾缺口':R1(r.ciGap),'目標每月應投入':R1(r.gPmt),'目標月餘裕':R1(r.gRoom),'個資同意':f.consent?'是':'否','同意時間':f.consentAt||'','建檔時間':D(c.created),'最後更新':D(c.updated),'規劃師備忘':c.note||'','初談備註':f.memo||''}});
+  const keys=[...new Set(all.flatMap(c=>Object.keys(c.f||{})))].sort();
+  const raw=all.map(c=>Object.fromEntries([['客戶編號',c.id],['姓名',c.f.name||''],...keys.map(k=>[k,c.f[k]??''])]));
+  const goals=all.flatMap(c=>{const r=calc(c);return(c.goals||[]).map((g,i)=>({'客戶編號':c.id,'姓名':c.f.name||'','類型':g.type,'名稱':g.name,'目標金額':n(g.amt),'已備資金':n(g.have),'年數':n(g.yrs),'年報酬%':n(g.rate),'已備資金未來值':R1(r.goals[i].fv),'缺口':R1(r.goals[i].gap),'每月應投入':R1(r.goals[i].pmt)}))});
+  const hist=all.flatMap(c=>(c.hist||[]).map(h=>({'客戶編號':c.id,'姓名':c.f.name||'','日期':h.d,'總資產':R1(h.A),'總負債':R1(h.D),'淨資產':R1(h.A-h.D),'緊急預備金(月)':h.ef==null?'':Math.round(h.ef*10)/10,'儲蓄率%':P(h.sr),'備註':h.note||''})));
+  return{sum,goals,hist,raw};
+}
+
 /* ====== 共用：表單元件 ====== */
 const val=(c,k)=>esc(c.f[k]??'');
 const numF=(c,k,l,s)=>`<div class="f"><label for="k_${k}">${l}${s?`<small>${s}</small>`:''}</label><input class="inp" id="k_${k}" data-k="${k}" inputmode="decimal" placeholder="0" value="${c.f[k]!=null&&c.f[k]!==''?fm(n(c.f[k])):''}"></div>`;
@@ -631,15 +645,7 @@ async function exportXlsx(btn){
   if(!all.length){toast('目前沒有客戶資料');return}
   btn.disabled=true;btn.textContent='產生中…';
   try{await loadXlsx()}catch(e){toast('Excel 元件載入失敗，請檢查網路');btn.disabled=false;btn.textContent='下載 Excel';return}
-  const R1=v=>v==null||!isFinite(v)?'':Math.round(v),P=v=>v==null||!isFinite(v)?'':Math.round(v*1000)/10,D=t=>t?new Date(t).toLocaleString('zh-TW'):'';
-  const sum=all.map(c=>{const r=calc(c),f=c.f;return{'客戶編號':c.id,'姓名':f.name||'','手機':f.phone||'','Email':f.email||'','LINE':f.line||'','Instagram':f.ig||'','出生年':f.birthYear||'','年齡':age(c)||'','職業':f.job||'','婚姻':f.marital||'','子女數':f.kids||'','扶養年數':f.depYears||'','最在意議題':f.goalFocus||'',
-    '階段':c.status,'來源':c.source==='self'?'客戶自填':'規劃師建檔','標籤':c.tags,'下次追蹤':c.next,'健檢分數':r.score??'','健檢判讀':r.grade,'風險屬性':r.risk||'',
-    '總資產':R1(r.A),'總負債':R1(r.D),'淨資產':R1(r.NW),'月均收入':R1(r.inc),'月均總消費':R1(r.spend),'月真實儲蓄':R1(r.save),'儲蓄率%':P(r.sr),'緊急預備金(月)':r.ef==null?'':Math.round(r.ef*10)/10,'負債比%':P(r.dr),'還款比%':P(r.dti),
-    '壽險需求':R1(r.lifeNeed),'壽險缺口':R1(r.lifeGap),'重疾缺口':R1(r.ciGap),'目標每月應投入':R1(r.gPmt),'目標月餘裕':R1(r.gRoom),'個資同意':f.consent?'是':'否','同意時間':f.consentAt||'','建檔時間':D(c.created),'最後更新':D(c.updated),'規劃師備忘':c.note||'','初談備註':f.memo||''}});
-  const keys=[...new Set(all.flatMap(c=>Object.keys(c.f||{})))].sort();
-  const raw=all.map(c=>Object.fromEntries([['客戶編號',c.id],['姓名',c.f.name||''],...keys.map(k=>[k,c.f[k]??''])]));
-  const goals=all.flatMap(c=>{const r=calc(c);return(c.goals||[]).map((g,i)=>({'客戶編號':c.id,'姓名':c.f.name||'','類型':g.type,'名稱':g.name,'目標金額':n(g.amt),'已備資金':n(g.have),'年數':n(g.yrs),'年報酬%':n(g.rate),'已備資金未來值':R1(r.goals[i].fv),'缺口':R1(r.goals[i].gap),'每月應投入':R1(r.goals[i].pmt)}))});
-  const hist=all.flatMap(c=>(c.hist||[]).map(h=>({'客戶編號':c.id,'姓名':c.f.name||'','日期':h.d,'總資產':R1(h.A),'總負債':R1(h.D),'淨資產':R1(h.A-h.D),'緊急預備金(月)':h.ef==null?'':Math.round(h.ef*10)/10,'儲蓄率%':P(h.sr),'備註':h.note||''})));
+  const {sum,goals,hist,raw}=xlsxRows(all);
   const wb=XLSX.utils.book_new(),add=(rows,name)=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{'說明':'目前沒有資料'}]);const h=Object.keys(rows[0]||{'說明':1});ws['!cols']=h.map(k=>({wch:Math.min(40,Math.max(8,k.length*2+2,...rows.slice(0,200).map(r=>String(r[k]??'').length+2)))}));ws['!freeze']={xSplit:2,ySplit:1};XLSX.utils.book_append_sheet(wb,ws,name)};
   add(sum,'客戶總表');add(goals,'財務目標');add(hist,'追蹤紀錄');add(raw,'原始填寫');
   XLSX.writeFile(wb,`Gusion客戶資料_${today()}.xlsx`);
